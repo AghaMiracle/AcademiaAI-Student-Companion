@@ -1,0 +1,8 @@
+{
+  "name": "AcademiaAI Student Companion",
+  "description": "A customized AI study partner with major-specific personalized tutoring, smart lecture notes summarizers with web citations, multi-language support, and study progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

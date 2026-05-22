@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "userProfile": {
+      "title": "userProfile",
+      "description": "The student profile tracking their major, language preference, and basic details.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique Firebase Authentication UID."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the student."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The visual name of the student."
+        },
+        "major": {
+          "type": "string",
+          "description": "Selected university major (e.g., Computer Science, Medicine)."
+        },
+        "language": {
+          "type": "string",
+          "description": "Preferred explanation language (e.g., en, es, fr, de)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server timestamp of creation."
+        }
+      },
+      "required": ["uid", "email", "major", "language", "createdAt"]
+    },
+    "summary": {
+      "title": "summary",
+      "description": "AI summarized lecture notes with custom web references.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique summary identifier."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner student's ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the summary."
+        },
+        "major": {
+          "type": "string",
+          "description": "Major this note belongs to."
+        },
+        "courseName": {
+          "type": "string",
+          "description": "Name of the academic course."
+        },
+        "originalText": {
+          "type": "string",
+          "description": "Original material or prompt."
+        },
+        "summaryText": {
+          "type": "string",
+          "description": "The AI generated summary."
+        },
+        "webReferences": {
+          "type": "string",
+          "description": "JSON string or array serialized format containing web citations."
+        },
+        "language": {
+          "type": "string",
+          "description": "Language used for summary."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Client or server timestamp."
+        }
+      },
+      "required": ["id", "userId", "title", "courseName", "summaryText", "createdAt"]
+    },
+    "chatSession": {
+      "title": "chatSession",
+      "description": "Interactive tutoring chat session between the student and Gemini.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique session identifier."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner student's ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the tutoring session."
+        },
+        "major": {
+          "type": "string",
+          "description": "Major academic field."
+        },
+        "courseName": {
+          "type": "string",
+          "description": "Name of the course/topic."
+        },
+        "messages": {
+          "type": "string",
+          "description": "JSON stringified list of message items (role, content, timestamp)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Session creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Session modification timestamp."
+        }
+      },
+      "required": ["id", "userId", "title", "createdAt", "updatedAt"]
+    },
+    "progressTracker": {
+      "title": "progressTracker",
+      "description": "Topics tracked for mastery and study performance.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique progress ID."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner student's ID."
+        },
+        "topic": {
+          "type": "string",
+          "description": "Topic name."
+        },
+        "major": {
+          "type": "string",
+          "description": "Major academic field."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status: not_started, learning, mastered."
+        },
+        "timeSpent": {
+          "type": "number",
+          "description": "Time spent studying this topic in minutes."
+        },
+        "quizCount": {
+          "type": "number",
+          "description": "Number of self-assessment quizzes completed."
+        },
+        "avgScore": {
+          "type": "number",
+          "description": "Average quiz score (0-100)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Last tracking update timestamp."
+        }
+      },
+      "required": ["id", "userId", "topic", "status", "timeSpent", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "userProfile",
+      "description": "Stored user profile information."
+    },
+    "users/{userId}/summaries/{summaryId}": {
+      "schema": "summary",
+      "description": "Individual summaries created by the user."
+    },
+    "users/{userId}/sessions/{sessionId}": {
+      "schema": "chatSession",
+      "description": "Interactive study sessions of the user."
+    },
+    "users/{userId}/progress/{progressId}": {
+      "schema": "progressTracker",
+      "description": "Topic tracking details for the user."
+    }
+  }
+}
