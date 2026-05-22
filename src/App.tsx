@@ -11,7 +11,9 @@ import {
   Award, 
   Compass, 
   Settings, 
-  GraduationCap} from "lucide-react";
+  GraduationCap,
+  Menu
+} from "lucide-react";
 
 import { 
   UserProfile, 
@@ -74,6 +76,7 @@ export default function App() {
   // Orchestrator active layout controls
   const [activeTab, setActiveTab] = useState("tutor");
   const [preselectedSummary, setPreselectedSummary] = useState<LectureSummary | null>(null);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // Monitor Auth Changes
   useEffect(() => {
@@ -402,19 +405,65 @@ export default function App() {
   const activeLanguageName = SUPPORTED_LANGUAGES.find(l => l.code === profile.language)?.name || "English";
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-zinc-200 flex overflow-hidden">
-      {/* SIDEBAR NAVIGATION PANEL */}
-      <Sidebar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        userEmail={user.email}
-        onLogout={handleSignOut}
-        major={profile.major}
-        languageName={activeLanguageName}
-      />
+    <div className="min-h-screen bg-[#0A0A0A] text-zinc-200 flex overflow-hidden relative">
+      {/* DESKTOP SIDEBAR NAVIGATION PANEL */}
+      <div className="hidden md:flex md:w-80 h-screen sticky top-0 bg-[#111111] shrink-0 border-r border-zinc-800">
+        <Sidebar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          userEmail={user.email}
+          onLogout={handleSignOut}
+          major={profile.major}
+          languageName={activeLanguageName}
+        />
+      </div>
+
+      {/* MOBILE DRAWER SIDEBAR */}
+      {isMobileSidebarOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          {/* Backdrop Overlay */}
+          <div 
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-300"
+            onClick={() => setIsMobileSidebarOpen(false)}
+          />
+
+          {/* Drawer Content */}
+          <div className="relative flex w-80 max-w-[85vw] flex-col bg-[#111111] h-full shadow-2xl transition-transform duration-300 animate-[slide-in_0.2s_ease-out]">
+            <Sidebar
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              userEmail={user.email}
+              onLogout={handleSignOut}
+              major={profile.major}
+              languageName={activeLanguageName}
+              onClose={() => setIsMobileSidebarOpen(false)}
+            />
+          </div>
+        </div>
+      )}
 
       {/* RENDER ACTIVE SCREEN CONTROLLERS */}
       <main className="flex-1 flex flex-col overflow-hidden h-screen bg-[#0A0A0A]">
+        {/* Mobile App Header (only visible on mobile to trigger sidebar) */}
+        <header className="md:hidden flex items-center justify-between px-5 h-14 bg-[#111111] border-b border-zinc-800 shrink-0 z-30">
+          <button
+            onClick={() => setIsMobileSidebarOpen(true)}
+            className="p-1.5 text-zinc-400 hover:text-white rounded-xl bg-zinc-800/40 hover:bg-zinc-850 transition"
+            title="Open Menu"
+          >
+            <Menu className="w-5.5 h-5.5" />
+          </button>
+          
+          <div className="flex items-center space-x-2">
+            <Sparkles className="w-4 h-4 text-indigo-400" />
+            <span className="text-sm font-bold tracking-tight text-white">AcademiaAI</span>
+          </div>
+
+          <div className="w-8 h-8 flex items-center justify-center rounded-xl bg-indigo-600/10 text-indigo-400 text-[10px] font-bold uppercase border border-indigo-500/15">
+            {profile.displayName?.slice(0, 2) || "ST"}
+          </div>
+        </header>
+
         {activeTab === "tutor" && (
           <TutorView
             userId={user.uid}

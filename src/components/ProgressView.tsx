@@ -128,9 +128,11 @@ export default function ProgressView({ major, progressItems }: ProgressViewProps
                 <XAxis 
                   dataKey="name" 
                   stroke="#71717a" 
-                  fontSize={9} 
+                  fontSize={8} 
                   tickLine={false}
                   axisLine={false}
+                  tick={{ angle: -25, textAnchor: 'end' }}
+                  height={55}
                 />
                 <YAxis 
                   stroke="#71717a" 

@@ -10,7 +10,8 @@ import {
   ExternalLink,
   BookOpen,
   MousePointerClick,
-  Network
+  Network,
+  ArrowLeft
 } from "lucide-react";
 import { LectureSummary, MAJOR_COURSES } from "../types";
 import { saveSummary, deleteSummary } from "../lib/localDb";
@@ -39,6 +40,9 @@ export default function SummarizerView({
   const [searchWeb, setSearchWeb] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedSummary, setSelectedSummary] = useState<LectureSummary | null>(null);
+  
+  // Custom mobile tab tracking state
+  const [mobileTab, setMobileTab] = useState<"library" | "create">("library");
   
   // Custom file/drag-and-drop state
   const [isDragging, setIsDragging] = useState(false);
@@ -191,9 +195,39 @@ export default function SummarizerView({
   };
 
   return (
-    <div className="flex-1 flex overflow-hidden h-screen bg-[#0A0A0A] text-zinc-200 font-sans">
+    <div className="flex-1 flex flex-col md:flex-row overflow-hidden h-screen bg-[#0A0A0A] text-zinc-200 font-sans">
+      {/* Mobile Top Header (only visible when no summary is selected on mobile) */}
+      {!selectedSummary && (
+        <div className="md:hidden p-4 border-b border-zinc-800 bg-[#0C0C0C] flex flex-col gap-3 shrink-0">
+          <div className="flex items-center space-x-2">
+            <FileText className="w-5 h-5 text-indigo-400" />
+            <span className="text-sm font-bold text-white">Academic Summarizer</span>
+          </div>
+          <div className="flex bg-[#141414] border border-zinc-800 p-1 rounded-xl">
+            <button 
+              onClick={() => setMobileTab("library")}
+              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors ${
+                mobileTab === "library" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Saved Notes ({summaries.length})
+            </button>
+            <button 
+              onClick={() => setMobileTab("create")}
+              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors ${
+                mobileTab === "create" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Create Outline
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* LEFT SIDEBAR - PREVIOUS SUMMARIES */}
-      <aside className="w-80 border-r border-zinc-800 bg-[#111111] flex flex-col justify-between shrink-0">
+      <aside className={`w-full md:w-80 border-r border-zinc-800 bg-[#111111] flex flex-col justify-between shrink-0 h-full ${
+        selectedSummary ? "hidden md:flex" : (mobileTab === "library" ? "flex" : "hidden md:flex")
+      }`}>
         <div className="p-5 border-b border-zinc-800 bg-[#111111]/40">
           <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider flex items-center gap-2">
             <FileText className="w-4 h-4 text-indigo-400" />
@@ -204,7 +238,7 @@ export default function SummarizerView({
           </p>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1.55">
           {summaries.length === 0 ? (
             <div className="text-center py-8 px-4 text-zinc-600 text-xs">
               No lecture reviews logged yet. Synthesized review briefs will be recorded here.
@@ -244,7 +278,10 @@ export default function SummarizerView({
         {selectedSummary && (
           <div className="p-4 border-t border-zinc-800 bg-[#111111]">
             <button
-              onClick={() => setSelectedSummary(null)}
+              onClick={() => {
+                setSelectedSummary(null);
+                setMobileTab("create");
+              }}
               className="w-full flex items-center justify-center gap-2 text-xs text-zinc-400 hover:text-zinc-200 bg-[#141414] hover:bg-zinc-800 p-3 rounded-xl border border-zinc-800 transition"
             >
               <ListRestart className="w-3.5 h-3.5" />
@@ -255,7 +292,9 @@ export default function SummarizerView({
       </aside>
 
       {/* RIGHT SIDEBAR - READ OUTLINES OR INITIATE SUMMARIZER FORM */}
-      <main className="flex-1 overflow-y-auto bg-[#0A0A0A] flex flex-col">
+      <main className={`flex-1 overflow-y-auto bg-[#0A0A0A] flex flex-col h-full ${
+        selectedSummary ? "flex" : (mobileTab === "create" ? "flex" : "hidden md:flex")
+      }`}>
         {!selectedSummary ? (
           // SUMMARIZATION INPUT FORM
           <div className="max-w-3xl mx-auto w-full p-8 space-y-8 flex-1">
@@ -402,6 +441,20 @@ export default function SummarizerView({
         ) : (
           // VISUALIZING SUMMARY OUTLINE
           <div className="max-w-3xl mx-auto w-full p-8 space-y-8 flex-1">
+            {/* Mobile Back Button */}
+            <div className="md:hidden">
+              <button 
+                onClick={() => {
+                  setSelectedSummary(null);
+                  setMobileTab("library");
+                }}
+                className="flex items-center space-x-1.5 text-xs text-indigo-400 font-bold hover:text-indigo-300 transition-colors bg-[#111111] border border-zinc-800 px-3 py-2 rounded-xl"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Saved Notes</span>
+              </button>
+            </div>
+
             <div className="flex md:items-center justify-between gap-4 border-b border-zinc-900 pb-5">
               <div>
                 <span className="text-[10px] text-indigo-400 font-bold tracking-wider uppercase block">

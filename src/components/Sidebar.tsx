@@ -6,7 +6,8 @@ import {
   Sparkles, 
   Compass, 
   LogOut, 
-  Globe 
+  Globe,
+  X
 } from "lucide-react";
 
 interface SidebarProps {
@@ -16,6 +17,7 @@ interface SidebarProps {
   onLogout: () => void;
   major: string;
   languageName: string;
+  onClose?: () => void;
 }
 
 export default function Sidebar({
@@ -24,7 +26,8 @@ export default function Sidebar({
   userEmail,
   onLogout,
   major,
-  languageName
+  languageName,
+  onClose
 }: SidebarProps) {
   const menuItems = [
     { id: "tutor", label: "AI Personal Tutor", icon: MessageSquare, desc: "Interactive major-specific guide" },
@@ -35,19 +38,30 @@ export default function Sidebar({
   ];
 
   return (
-    <aside className="w-80 bg-[#111111] border-r border-zinc-800 flex flex-col justify-between h-screen sticky top-0 font-sans">
+    <aside className="w-full bg-[#111111] flex flex-col justify-between h-full font-sans">
       {/* Brand Header */}
       <div className="p-6">
-        <div className="flex items-center space-x-3 mb-2">
-          <div className="bg-indigo-600/30 text-indigo-400 p-2.5 rounded-xl border border-indigo-500/20 shadow-[0_0_15px_rgba(79,70,229,0.15)]">
-            <Sparkles className="w-5 h-5" />
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center space-x-3">
+            <div className="bg-indigo-600/30 text-indigo-400 p-2.5 rounded-xl border border-indigo-500/20 shadow-[0_0_15px_rgba(79,70,229,0.15)]">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-zinc-100 tracking-tight leading-none">AcademiaAI</h1>
+              <span className="text-xs text-indigo-400 font-medium">Smart University Suite</span>
+            </div>
           </div>
-          <div>
-            <h1 className="text-lg font-bold text-zinc-100 tracking-tight leading-none">AcademiaAI</h1>
-            <span className="text-xs text-indigo-400 font-medium">Smart University Suite</span>
-          </div>
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-805 rounded-xl transition"
+              title="Close Menu"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
-        <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
+        <p className="text-xs text-zinc-500 mt-2 leading-relaxed">
           AI-driven academic tutoring personalized for you.
         </p>
       </div>
@@ -60,7 +74,10 @@ export default function Sidebar({
           return (
             <button
               key={item.id}
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => {
+                setActiveTab(item.id);
+                if (onClose) onClose();
+              }}
               className={`w-full flex items-start space-x-3 p-3.5 rounded-xl transition-all duration-200 text-left group border border-transparent ${
                 isActive
                   ? "bg-indigo-600/10 border-indigo-500/20 text-indigo-400"
